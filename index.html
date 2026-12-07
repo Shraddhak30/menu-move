@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu Move</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* VOICE: calm, exact operations tool — an owner's trust rides on every price.
+   IDEA: a moving manifest — every item from the old system checked off before the truck leaves.
+   PICTURE: the working review queue and go-live gate are the picture.
+   COLOUR and TYPE: espresso band, blush support, rose accent; DM Sans throughout.
+   LAYOUT: header band with stepper; import + mapping; queue beside a sticky gate; clean menu table. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#171211);--ink:light-dark(#241a17,#f3ebe7);--mut:light-dark(#6f625d,#b3a59f);--pan:light-dark(#fff,#221a18);--line:light-dark(#e9dfda,#3a2e2a);--band:light-dark(#2b1f1c,#0e0a09);--blush:light-dark(#f4d9d1,#4a2f2a);--acc:light-dark(#c92a57,#ff6b8f);--blk:light-dark(#b42318,#ff7a70);--blkbg:light-dark(#fde7e4,#3f1d1a);--wrn:light-dark(#8a5300,#ffc560);--wrnbg:light-dark(#fff1d6,#3b2b10);--ok:light-dark(#1f7a4d,#5fd39a);--okbg:light-dark(#e3f4ea,#16301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px}p{margin:0}.mut{color:var(--mut)}.sm{font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--mut)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}.pri:hover{filter:brightness(1.08);border-color:var(--acc)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.c-block{background:var(--blkbg);color:var(--blk)}.c-review{background:var(--wrnbg);color:var(--wrn)}.c-ok{background:var(--okbg);color:var(--ok)}.c-info{background:var(--blush);color:var(--ink)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hd{background:var(--band);color:#f6eeea}
+.hd h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.hd .lede{max-width:66ch;color:#d9c9c3;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:26px}
+.step{border-top:3px solid #5a4540;padding-top:10px}
+.step b{display:block;font-size:15px}.step span{font-size:14px;color:#cdbab3}
+.step.done{border-color:#f4d9d1}.step.warn{border-color:#ffb347}.step.bad{border-color:#ff6b8f}.step.good{border-color:#5fd39a}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hd band">
+  <div class="wrap">
+    <h1>Menu Move: a salon's service menu, checked before it goes live</h1>
+    <p class="lede">Bring in a service export from Square, Vagaro or any CSV. The agent maps the columns, cleans each service and flags anything an owner would notice on day one. A person approves every fix before anything goes live.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</header>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.srcs button[aria-pressed=true]{background:var(--blush);border-color:var(--acc)}
+textarea{width:100%;min-height:210px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--pan);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.maps{padding:16px}
+.mrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+select{min-height:44px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--pan);padding:0 10px;font-size:16px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+</style>
+<section class="band" id="import">
+  <div class="wrap">
+    <h2>1 · Import and map</h2>
+    <p class="mut">Start from a sample export, paste your own CSV, or upload a file.</p>
+    <div class="grid2">
+      <div>
+        <div class="srcs" id="srcs">
+          <button data-src="square" aria-pressed="true">Square export</button>
+          <button data-src="vagaro" aria-pressed="false">Vagaro export</button>
+          <button data-src="own" aria-pressed="false">Paste my own</button>
+        </div>
+        <textarea id="csv" spellcheck="false" aria-label="Service menu CSV"></textarea>
+        <p class="note" id="sampleNote">Sample data, made up for this demo, with real-world mistakes left in.</p>
+        <div class="row">
+          <button class="pri" id="run">Run migration check</button>
+          <label class="file"><button tabindex="-1" type="button">Upload CSV</button><input type="file" id="file" accept=".csv,.tsv,.txt" aria-label="Upload CSV"></label>
+        </div>
+      </div>
+      <div class="card maps">
+        <b>Column mapping</b>
+        <p class="sm mut">Which column of the old export fills each Zoca field. Change one if the agent guessed wrong.</p>
+        <div id="maps"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
+@media(max-width:860px){.qgrid{grid-template-columns:minmax(0,1fr)}.gate{order:-1}}
+.gate{position:sticky;top:16px;padding:20px}
+@media(max-width:860px){.gate{position:static}}
+.big{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:700;margin:6px 0 4px}
+.big.ok{color:var(--ok)}.big.bad{color:var(--blk)}.big.warn{color:var(--wrn)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:14px 0;font-size:15px}.kv b{text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:8px;margin-top:12px}
+.agent{margin-top:14px;padding:12px;border-radius:12px;background:var(--blush);font-size:14px}
+.agent b{display:block;margin-bottom:2px}
+.icard{padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--line)}
+.icard.block{border-left-color:var(--blk)}.icard.review{border-left-color:var(--wrn)}
+.ih{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ih strong{font-size:16px}.src{font-size:12px;color:var(--mut)}
+.msg{margin:6px 0 4px}
+.raw{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere}
+.ib{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ib button{min-height:40px;font-size:15px}
+.ib input,.ib select{min-height:40px;width:auto;max-width:16em;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--pan);font-size:16px}
+.empty{padding:28px;text-align:center}
+details{margin-top:6px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.info li{margin:4px 0;font-size:14px}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>2 · Review before go-live</h2>
+    <p class="mut">Red items would show the owner a wrong price or duration, so they must be fixed. Amber items need a person to look. Nothing goes live until both lists are empty.</p>
+    <div class="qgrid">
+      <div id="queue"></div>
+      <aside class="card gate" id="gate" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<style>
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.tbar input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan);padding:0 12px;width:min(320px,100%);font-size:16px}
+table{width:100%;border-collapse:collapse;background:var(--pan);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.cat td{background:var(--bg);font-weight:700;font-size:14px}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>3 · The menu as it will appear in Zoca</h2>
+    <div class="tbar"><p class="mut sm" id="tcount"></p><input id="q" type="search" placeholder="Search services" aria-label="Search services"></div>
+    <div id="tbl"></div>
+  </div>
+</section>
+
+<script>
+{
+const SAMPLES={square:`Item Name,Variation Name,Category,Price,Duration
+Women's Haircut,Regular,Hair,$65.00,60 min
+Womens Hair Cut,,Hair,$65.00,1h
+Women's Haircut,Long Hair,Hair,$55.00,60 min
+Men's Haircut,Regular,Hair,$40.00,30 min
+Kids Cut (12 & under),Regular,Hair,$28.00,30 min
+Blowout,Regular,Hair,$45.00,45 min
+Bridal Updo,Regular,Hair,From $150,90 min
+Balayage,Regular,Color,$18.00,3h
+Full Highlights,Regular,Color,$165.00,2h 30m
+Partial Highlights,Regular,Color,$120.00,2h
+Root Touch-Up,Regular,Color,$85.00,90 min
+Gloss / Toner,Regular,Color,$55.00,45 min
+Keratin Treatment,Regular,Treatments,$250.00,
+Brazilian Blowout,Regular,Treatments,$300.00,900 min
+Olaplex Add-On,Regular,Add-ons,$35.00,15 min
+Deep Conditioning,Regular,Add-ons,$0.00,15 min
+Gel Manicure,Regular,Nails,4500,45 min
+Gel manicure,Regular,Nails,$45.00,45 min
+Classic Manicure,Regular,Nails,$30.00,30 min
+Spa Pedicure,Regular,Nails,$55.00,60 min
+Acrylic Full Set,Regular,Nails,$65.00,75 min
+Brow Wax,Regular,Waxing,$18.00,15 min
+Brazilian Wax,Regular,Waxing,$65.00,30 min
+Lash Lift & Tint,Regular,Brows & Lashes,$85.00,60 min
+Brow Lamination,Regular,Brows & Lashes,$75.00,45 min
+Brow Laminaton,Regular,Brows & Lashes,$75.00,45 min
+Signature Facial,Regular,Skin,$110.00,60 min
+Dermaplaning,Regular,Skin,$95.00,45 min`,
+vagaro:`Service Title,Service Group,Price,Time (min),Description
+Signature Cut,Hair,55,45,Consult + cut + style
+Cut & Style,,65-95,1:00,Price depends on length
+Kids Cut,Hair,25,,Under 10
+Color Retouch,Color,80,90,Roots only
+Full Color,Color,120,2,Single process
+Ombre,Color,195,180,
+Ombre ,Color,195,180,
+Men's Fade,Barbering,35,30,
+Beard Trim,Barbering,20,15,
+Hot Towel Shave,Barbering,40,30,
+Express Facial,,65,30,
+Hydrafacial,Skin,1990,60,
+Chemical Peel,Skin,120,45,
+Dermaplaning,Skin,95,45,
+Nail Art,Nails,0,15,
+Gel Polish Change,Nails,30,30,
+Keratin Express,Treatments,from 150,60,`};
+const FIELDS=[
+ {k:'name',l:'Service name',req:1,syn:['itemname','servicename','servicetitle','service','name','item','title','menuitem']},
+ {k:'variant',l:'Variant',syn:['variationname','variation','variant','option','level']},
+ {k:'cat',l:'Category',syn:['category','servicecategory','servicegroup','group','department','menusection']},
+ {k:'price',l:'Price',req:1,syn:['price','amount','cost','baseprice','serviceprice','retailprice']},
+ {k:'dur',l:'Duration',req:1,syn:['duration','durationmins','durationmin','timemin','time','length','minutes','mins']},
+];
+const CATS=['Hair','Color','Treatments','Barbering','Nails','Waxing','Brows & Lashes','Skin','Massage','Add-ons','Other'];
+const S={headers:[],data:[],map:{},conf:{},ov:{},dec:{},ai:[],aiSum:'',hist:[],editing:null,q:''};
+let sampleFn=null,agentBusy=false,agentMsg='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>v==null||isNaN(v)?'—':'$'+(Math.round(v*100)/100).toFixed(v%1?2:0);
+const mins=v=>v==null?'—':(v>=60?Math.floor(v/60)+'h'+(v%60?' '+v%60+'m':''):v+' min');
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+
+function parseCSV(t){const l0=t.split('\n')[0];const d=l0.split('\t').length>l0.split(',').length?'\t':',';const out=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===d){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);out.push(row)}return out.filter(r=>r.some(x=>x.trim()!==''))}
+function autoMap(h){const nh=h.map(x=>x.toLowerCase().replace(/[^a-z]/g,''));const used=new Set();S.map={};S.conf={};
+ for(const f of FIELDS){const i=nh.findIndex((x,j)=>!used.has(j)&&f.syn.includes(x));if(i>=0){S.map[f.k]=i;S.conf[f.k]='exact';used.add(i)}}
+ for(const f of FIELDS){if(S.map[f.k]!=null)continue;const i=nh.findIndex((x,j)=>!used.has(j)&&f.syn.some(s=>s.length>=4&&x.includes(s)));
+  if(i>=0){S.map[f.k]=i;S.conf[f.k]='guess';used.add(i)}else{S.map[f.k]=-1;S.conf[f.k]='none'}}}
+function parsePrice(s){s=(s||'').toLowerCase().trim();if(!s)return{v:NaN,type:'fixed'};if(/^(free|comp|complimentary)$/.test(s))return{v:0,type:'fixed'};
+ const n=x=>parseFloat(x.replace(/,/g,''));const r=s.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:-|–|to)\s*\$?\s*(\d[\d,]*(?:\.\d+)?)/);
+ if(r)return{v:n(r[1]),max:n(r[2]),type:'range'};const m=s.match(/\d[\d,]*(?:\.\d+)?/);if(!m)return{v:NaN,type:'fixed'};
+ return{v:n(m[0]),type:/from|starting|\+\s*$/.test(s)?'from':'fixed'}}
+function parseDur(s){s=(s||'').toLowerCase().trim();if(!s)return null;let m=s.match(/^(\d+):(\d{1,2})$/);if(m)return{v:+m[1]*60+ +m[2]};
+ const h=s.match(/(\d+(?:\.\d+)?)\s*h/);if(h){let t=parseFloat(h[1])*60;const rest=s.slice(s.indexOf(h[0])+h[0].length).match(/(\d+)/);if(rest)t+=+rest[1];return{v:Math.round(t)}}
+ m=s.match(/\d+(?:\.\d+)?/);if(!m)return null;return{v:Math.round(parseFloat(m[0])),unitless:!/[a-z]/.test(s)}}
+const CATRULES=[[/wax/,'Waxing'],[/brow|lash/,'Brows & Lashes'],[/facial|peel|dermapl|hydra|skin/,'Skin'],[/mani|pedi|nail|acrylic/,'Nails'],[/massage/,'Massage'],[/fade|beard|shave|barber/,'Barbering'],[/balayage|highlight|colou?r|ombre|gloss|toner|root/,'Color'],[/keratin|blowout|treatment|olaplex/,'Treatments'],[/cut|style|blow|updo|trim|braid/,'Hair']];
+const inferCat=n=>{const l=n.toLowerCase();for(const[r,c]of CATRULES)if(r.test(l))return c;return null};
+const key=n=>n.toLowerCase().replace(/['’]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\bhair cut\b/g,'haircut').replace(/\bwomens\b/g,'women').replace(/\bmens\b/g,'men').trim();
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+
+function compute(){
+ const rows=S.data.map((r,i)=>{const g=k=>S.map[k]>=0?(r[S.map[k]]??'').trim():'';let name=g('name').replace(/\s+/g,' ');const v=g('variant');
+  if(v&&!/^(regular|standard|default)$/i.test(v))name+=' – '+v;let cat=g('cat'),inf=false;if(!cat){cat=inferCat(name)||'Other';inf=true}
+  const p=parsePrice(g('price')),d=parseDur(g('dur')),o=S.ov[i]||{};
+  return{id:i,line:i+2,name:o.name??name,cat:o.cat??cat,inf:inf&&o.cat==null,price:o.price??p.v,ptype:p.type,pmax:p.max,dur:o.dur!=null?o.dur:(d?d.v:null),unitless:o.dur==null&&!!(d&&d.unitless),removed:!!o.removed,raw:r.join(' · ')}});
+ const live=rows.filter(r=>!r.removed),cp={},cd={};
+ for(const r of live){if(r.price>0&&r.price<1000)(cp[r.cat]??=[]).push(r.price);if(r.dur>=5&&r.dur<=480&&!r.unitless)(cd[r.cat]??=[]).push(r.dur)}
+ const gp=median(live.filter(r=>r.price>0&&r.price<1000).map(r=>r.price))||50;
+ const medP=c=>(cp[c]||[]).length>=3?median(cp[c]):gp,medD=c=>(cd[c]||[]).length>=2?median(cd[c]):60;
+ const iss=[],info=[];
+ const add=(r,sev,code,msg,fix,src='Rule',field)=>{const k=r.id+':'+code;if(S.dec[k])return;(sev==='info'?info:iss).push({k,r,sev,code,msg,fix,src,field:field||fix?.field})};
+ for(const r of live){
+  if(!r.name)add(r,'block','name','No service name in this row.',null,'Rule','name');
+  if(isNaN(r.price))add(r,'block','pmiss','No price could be read from this row.',null,'Rule','price');
+  else if(r.price===0)add(r,'review','free','Listed at $0. Is it really free, or is the price missing?',null,'Rule','price');
+  else{const n=(cp[r.cat]||[]).length,m=n?median(cp[r.cat]):gp;if(r.price>=1000||(n>=3&&(r.price>m*3.5||r.price<m/3.5))){
+    const c=[r.price/100,r.price/10,r.price*10].filter(x=>x>=m*.3&&x<=m*4&&x>=5&&x<1000).sort((a,b)=>Math.abs(Math.log(a/m))-Math.abs(Math.log(b/m)))[0];
+    if(c!=null)add(r,'block','pmag',`${money(r.price)} looks like a decimal slip. Other ${r.cat} services sit near ${money(m)}.`,{field:'price',value:Math.round(c*100)/100,label:'Set to '+money(c)});
+    else add(r,r.price>=1000?'block':'review','pout',`${money(r.price)} is far from the ${r.cat} median of ${money(m)}.`,null,'Rule','price')}}
+  if(r.ptype==='range')add(r,'info','range',`Price range ${money(r.price)}–${money(r.pmax)}: will show as “from ${money(r.price)}”.`);
+  if(r.ptype==='from')add(r,'info','from',`Variable price: will show as “from ${money(r.price)}”.`);
+  if(r.dur==null)add(r,'review','dmiss','No duration. The calendar cannot book it without one.',{field:'dur',value:medD(r.cat),label:'Use '+mins(medD(r.cat))+' ('+r.cat+' typical)'});
+  else if(r.unitless&&r.dur<=8)add(r,'block','dhrs',`Duration “${r.dur}” is probably hours, not minutes.`,{field:'dur',value:r.dur*60,label:'Set to '+mins(r.dur*60)});
+  else if(r.dur>480){const c=Math.round(r.dur/10);add(r,'block','dlong',`${mins(r.dur)} would block a whole day on the calendar.`,c>=10&&c<=480?{field:'dur',value:c,label:'Set to '+mins(c)}:null,'Rule','dur')}
+  else if(r.dur<5)add(r,'block','dshort',`${r.dur} min is too short to book.`,null,'Rule','dur');
+  if(r.inf)add(r,'info','cat',`No category in the export. Filed under ${r.cat} from the service name.`);
+ }
+ const groups={};for(const r of live)if(r.name)(groups[key(r.name)]??=[]).push(r);
+ for(const g of Object.values(groups))for(const r of g.slice(1)){const a=g[0];
+  if(a.price===r.price&&a.dur===r.dur)add(r,'review','dup',`Duplicate of “${a.name}” (row ${a.line}), same price and duration.`,{field:'removed',value:true,label:'Remove duplicate'});
+  else add(r,'block','dupx',`Same service as “${a.name}” (row ${a.line}) but ${money(a.price)} vs ${money(r.price)}. Owners see two prices.`,{field:'removed',value:true,label:'Remove this copy'})}
+ const ks=Object.keys(groups);
+ for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=ks[i],b=ks[j];if(a.length<6||b.length<6)continue;
+  if(1-lev(a,b)/Math.max(a.length,b.length)>=.85){const A=groups[a][0],B=groups[b][0];add(B,'review','near',`Looks like a typo of “${A.name}” (row ${A.line}).`,{field:'removed',value:true,label:'Remove as duplicate'})}}
+ S.ai.forEach((a,i)=>{const r=rows[a.id];if(!r||r.removed)return;add(r,a.sev,'ai'+i,a.msg,a.val!=null&&a.field?{field:a.field,value:a.val,label:'Set to '+(a.field==='price'?money(a.val):a.field==='dur'?mins(a.val):a.val)}:null,'Agent',a.field)});
+ const rank={block:2,review:1};for(const r of rows)r.st=0;for(const x of iss)x.r.st=Math.max(x.r.st,rank[x.sev]);
+ iss.sort((a,b)=>rank[b.sev]-rank[a.sev]||a.r.line-b.r.line);
+ return{rows,live,iss,info}}
+
+function snap(){S.hist.push(JSON.stringify({ov:S.ov,dec:S.dec}));if(S.hist.length>50)S.hist.shift()}
+function setOv(id,f,v){S.ov[id]={...(S.ov[id]||{}),[f]:v}}
+
+function render(){const R=compute();renderSteps(R);renderMaps();renderQueue(R);renderGate(R);renderTable(R);S.last=R}
+function renderSteps(R){const req=FIELDS.filter(f=>f.req),mapped=req.filter(f=>S.map[f.k]>=0).length,b=R.iss.filter(x=>x.sev==='block').length,o=R.iss.length;
+ const st=[['done','Import',S.data.length+' rows read'],[mapped===req.length?'done':'bad','Map',mapped+' of '+req.length+' required fields'],[o?(b?'bad':'warn'):'good','Review',o?o+' open item'+(o>1?'s':''):'All clear'],[o?'':'good','Go live',o?(b?b+' blocking':'Waiting on review'):'Ready']];
+ $('steps').innerHTML=st.map(([c,t,s])=>`<div class="step ${c}"><b>${t}</b><span>${esc(s)}</span></div>`).join('')}
+function renderMaps(){$('maps').innerHTML=FIELDS.map(f=>{const c=S.conf[f.k];
+ return`<div class="mrow"><label for="m-${f.k}">${f.l}${f.req?' *':''}</label><select id="m-${f.k}" data-f="${f.k}"><option value="-1">— not in file —</option>${S.headers.map((h,i)=>`<option value="${i}"${S.map[f.k]===i?' selected':''}>${esc(h)}</option>`).join('')}</select>${c==='exact'?'<span class="chip c-ok">Matched</span>':c==='guess'?'<span class="chip c-review">Guessed</span>':c==='set'?'<span class="chip c-info">You set</span>':`<span class="chip ${f.req?'c-block':'c-info'}">Missing</span>`}</div>`}).join('')}
+function editor(x){const f=x.field||'name',r=x.r;
+ if(f==='cat')return`<select data-in="${esc(x.k)}">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${c}</option>`).join('')}</select>`;
+ const v=f==='price'?(isNaN(r.price)?'':r.price):f==='dur'?(r.dur??''):r.name;
+ return`<input data-in="${esc(x.k)}" ${f==='name'?'type="text"':'type="number" min="0" step="'+(f==='price'?'0.01':'5')+'"'} value="${esc(v)}" aria-label="New ${f==='dur'?'duration in minutes':f}">`}
+function renderQueue(R){if(!S.data.length){$('queue').innerHTML='<div class="card empty mut">Run a migration check to see the review queue.</div>';return}
+ let h=R.iss.length?'':'<div class="card empty"><b style="color:var(--ok)">Nothing left to review.</b><p class="mut sm">Every flagged service has been fixed or confirmed by a person.</p></div>';
+ h+=R.iss.map(x=>{const ed=S.editing===x.k;return`<article class="card icard ${x.sev}"><div class="ih"><strong>${esc(x.r.name||'(no name)')}</strong><span><span class="chip ${x.sev==='block'?'c-block':'c-review'}">${x.sev==='block'?'Must fix':'Check'}</span> <span class="src">${x.src} · row ${x.r.line}</span></span></div>
+ <p class="msg">${esc(x.msg)}</p><p class="raw">${esc(x.r.raw)}</p><div class="ib">${ed?editor(x)+`<button class="pri" data-a="save" data-k="${esc(x.k)}">Save</button><button data-a="cancel">Cancel</button>`:
+ (x.fix?`<button class="pri" data-a="ok" data-k="${esc(x.k)}">${esc(x.fix.label)}</button>`:'')+`<button data-a="keep" data-k="${esc(x.k)}">${x.code==='dupx'||x.code==='dup'||x.code==='near'?'Keep both':'Correct as is'}</button>`+(x.field&&x.field!=='removed'||!x.fix?`<button data-a="edit" data-k="${esc(x.k)}">Edit</button>`:'')}</div></article>`}).join('');
+ if(R.info.length)h+=`<details class="card" style="padding:4px 16px 12px"><summary>Auto-cleaned (${R.info.length}), no action needed</summary><ul class="info">${R.info.map(x=>`<li><b>${esc(x.r.name)}</b> · ${esc(x.msg)}</li>`).join('')}</ul></details>`;
+ $('queue').innerHTML=h}
+function renderGate(R){const b=R.iss.filter(x=>x.sev==='block').length,rv=R.iss.length-b,n=R.live.length,ok=R.live.filter(r=>!r.st).length,done=Object.keys(S.dec).length;
+ const flagged=new Set(R.iss.map(x=>x.r.id)).size+done,man=Math.round(n*1.5),ag=Math.round(n*.1+Math.max(flagged,1)*.5);
+ const t=!S.data.length?['','Waiting for a file']:b?['bad',b+' must fix']:rv?['warn',rv+' to check']:['ok','Ready to go live'];
+ $('gate').innerHTML=`<p class="sm mut">Go-live gate</p><p class="big ${t[0]}">${t[1]}</p><p class="sm mut">${b?'Each of these would show the owner a wrong price, duration or a duplicate.':rv?'Nothing is wrong for sure, but a person should confirm each one.':n?'Every service is mapped, clean and approved.':''}</p>
+ <div class="bar"><i style="width:${n?ok/n*100:0}%"></i></div><p class="sm">${ok} of ${n} services ready</p>
+ <div class="kv"><span>Must fix</span><b>${b}</b><span>To check</span><b>${rv}</b><span>Auto-cleaned</span><b>${R.info.length}</b><span>Decisions made</span><b>${done}</b><span>Team time, manual entry</span><b>~${man} min</b><span>Team time, review only</span><b>~${ag} min</b></div>
+ <p class="note">Time estimate assumes 90 s to retype and check a service by hand, 30 s to review a flag, and 6 s to spot-check each service.</p>
+ <div class="acts">${sampleFn?`<button class="pri" id="agentBtn"${agentBusy||!n?' disabled':''}>${agentBusy?'Agent is reviewing…':S.ai.length||S.aiSum?'Run agent review again':'Run agent review'}</button>`:''}
+ <button id="copyJson"${b||rv||!n?' title="You can copy before go-live; unresolved items are marked"':''}>Copy Zoca import (JSON)</button><button id="copyRep">Copy go-live report</button><button id="undo"${S.hist.length?'':' disabled'}>Undo last decision</button></div>
+ ${sampleFn?`<div class="agent"><b>Agent review</b><span>${esc(agentMsg||S.aiSum||'Claude reads the cleaned menu like a salon manager would: variant prices that don’t make sense, durations wrong for the service, misspelled names, things in the wrong category. Rules catch format errors; the agent catches judgment errors.')}</span></div>`:''}`}
+function renderTable(R){const q=S.q.toLowerCase(),rows=R.live.filter(r=>!q||r.name.toLowerCase().includes(q)||r.cat.toLowerCase().includes(q));
+ $('tcount').textContent=`${R.live.length} services in ${new Set(R.live.map(r=>r.cat)).size} categories · ${R.rows.length-R.live.length} removed as duplicates`;
+ const by={};for(const r of rows)(by[r.cat]??=[]).push(r);const cats=Object.keys(by).sort((a,b)=>CATS.indexOf(a)-CATS.indexOf(b));
+ $('tbl').innerHTML=rows.length?`<table class="stack"><thead><tr><th>Service</th><th class="n">Price</th><th class="n">Duration</th><th>Status</th></tr></thead><tbody>${cats.map(c=>`<tr class="cat"><td colspan="4">${esc(c)}</td></tr>`+by[c].map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.ptype!=='fixed'&&!isNaN(r.price)?'from ':''}${money(r.price)}</td><td class="n">${mins(r.dur)}</td><td>${r.st===2?'<span class="chip c-block">Must fix</span>':r.st===1?'<span class="chip c-review">Check</span>':'<span class="chip c-ok">Ready</span>'}</td></tr>`).join('')).join('')}</tbody></table>`:'<div class="card empty mut">No services match.</div>'}
+
+function load(src){document.querySelectorAll('#srcs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===src));
+ $('csv').value=SAMPLES[src]||'';$('sampleNote').hidden=!SAMPLES[src];if(src==='own'){$('csv').placeholder='Paste a CSV export here, with a header row';$('csv').focus()}else run()}
+function run(){const rows=parseCSV($('csv').value.trim());if(rows.length<2){S.headers=[];S.data=[];render();return}
+ S.headers=rows[0].map(h=>h.trim());S.data=rows.slice(1);autoMap(S.headers);S.ov={};S.dec={};S.ai=[];S.aiSum='';S.hist=[];S.editing=null;agentMsg='';render()}
+async function copy(t,btn){const o=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){btn.textContent='Copy blocked by browser'}setTimeout(()=>{btn.textContent=o},1600)}
+function exportJson(){const R=S.last;return JSON.stringify({source_columns:S.headers,services:R.live.map(r=>({name:r.name,category:r.cat,price:isNaN(r.price)?null:r.price,price_display:r.ptype==='fixed'?'fixed':'from',duration_minutes:r.dur,status:r.st===2?'must_fix':r.st===1?'check':'ready'}))},null,2)}
+function report(){const R=S.last,b=R.iss.filter(x=>x.sev==='block');
+ return[`Menu Move go-live report`,`Services: ${R.live.length} (${R.rows.length-R.live.length} duplicates removed)`,`Ready: ${R.live.filter(r=>!r.st).length} · Must fix: ${b.length} · To check: ${R.iss.length-b.length} · Auto-cleaned: ${R.info.length}`,`Decisions by reviewer: ${Object.keys(S.dec).length}`,'',...R.iss.map(x=>`[${x.sev==='block'?'MUST FIX':'CHECK'}] row ${x.r.line} ${x.r.name}: ${x.msg}`),S.aiSum?'\nAgent summary: '+S.aiSum:''].join('\n')}
+
+async function runAgent(){if(!sampleFn||agentBusy)return;const R=compute();agentBusy=true;agentMsg=`Reading ${R.live.length} services…`;render();
+ const svc=R.live.map(r=>({id:r.id,name:r.name,category:r.cat,price:isNaN(r.price)?null:r.price,price_type:r.ptype,duration_min:r.dur}));
+ const flagged=R.iss.filter(x=>x.src==='Rule').map(x=>({id:x.r.id,issue:x.msg}));
+ const prompt=`You are the migration QA agent at Zoca, software for US salons. A salon's service menu is being moved into Zoca. A rules engine has already parsed it and flagged format problems. Your job is to catch the judgment problems a salon manager would notice and rules cannot.
+
+Look for: variant pricing that makes no sense (e.g. a "Long Hair" variant cheaper than the standard cut), durations clearly wrong for the service type, misspelled service names, services in the wrong category, $0 services that are probably not free, prices far outside typical US salon ranges for that service.
+Do NOT repeat anything in the already-flagged list. Return at most 10 issues. Only raise real problems; an empty list is fine.
+Categories allowed: ${CATS.join(', ')}.
+Use severity "block" only when publishing would clearly show the owner a wrong price or duration; otherwise "review".
+For "suggested": a number for price (USD) or duration (minutes), a string for name or category, or null if a person must decide.
+
+Return ONLY JSON, no prose:
+{"summary":"two short sentences for the reviewer","issues":[{"id":<service id>,"severity":"block"|"review","field":"price"|"duration"|"name"|"category"|null,"message":"<=140 chars, plain English","suggested":<value or null>}]}
+
+Services: ${JSON.stringify(svc)}
+Already flagged: ${JSON.stringify(flagged)}`;
+ try{let out;if(typeof sampleFn.json==='function')out=await sampleFn.json(prompt,{modelTier:'default'});else{const r=await sampleFn(prompt,{modelTier:'default'});out=JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
+  const ids=new Set(R.live.map(r=>r.id)),fm={price:'price',duration:'dur',name:'name',category:'cat'};
+  S.ai=(Array.isArray(out?.issues)?out.issues:[]).filter(a=>ids.has(+a.id)&&typeof a.message==='string').slice(0,10).map(a=>{const f=fm[a.field]||null;let v=a.suggested;
+   if(f==='price'||f==='dur'){v=parseFloat(v);if(!(v>0&&v<5000))v=null}else if(f==='cat'){if(!CATS.includes(v))v=null}else if(f==='name'){v=typeof v==='string'&&v.trim()?v.trim().slice(0,80):null}else v=null;
+   return{id:+a.id,sev:a.severity==='block'?'block':'review',field:f,val:v,msg:String(a.message).slice(0,180)}});
+  S.aiSum=typeof out?.summary==='string'?out.summary.slice(0,400):'';agentMsg=S.ai.length?'':(S.aiSum||'The agent found nothing beyond what the rules flagged.')}
+ catch(e){if(e&&e.code==='not_granted'){sampleFn=null}agentMsg=e&&e.code==='rate_limited'?'The agent is busy. Try again in a minute.':'The agent could not finish this time. The rules-based checks above are unaffected.'}
+ agentBusy=false;render()}
+
+$('srcs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(b.dataset.src)});
+$('run').addEventListener('click',run);
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('csv').value=rd.result;$('sampleNote').hidden=true;document.querySelectorAll('#srcs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src==='own'));run()};rd.readAsText(f);e.target.value=''});
+$('maps').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;S.map[s.dataset.f]=+s.value;S.conf[s.dataset.f]=+s.value>=0?'set':'none';S.ov={};S.dec={};S.ai=[];S.hist=[];render()});
+$('queue').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k,x=S.last.iss.find(i=>i.k===k);
+ if(a==='cancel'){S.editing=null;return render()}if(!x)return;
+ if(a==='ok'){snap();setOv(x.r.id,x.fix.field,x.fix.value);S.dec[k]='accepted'}
+ else if(a==='keep'){snap();S.dec[k]='kept'}
+ else if(a==='edit'){S.editing=k;render();const i=document.querySelector(`[data-in="${CSS.escape(k)}"]`);if(i)i.focus();return}
+ else if(a==='save'){const i=document.querySelector(`[data-in="${CSS.escape(k)}"]`),f=x.field||'name';let v=i.value;
+  if(f==='price'||f==='dur'){v=parseFloat(v);if(!(v>=0)){i.setCustomValidity('Enter a number');i.reportValidity();return}if(f==='dur')v=Math.round(v)}else{v=v.trim();if(!v)return}
+  snap();setOv(x.r.id,f,v);S.dec[k]='edited'}
+ S.editing=null;render()});
+$('queue').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-in]')){e.preventDefault();document.querySelector(`button[data-a="save"][data-k="${CSS.escape(e.target.dataset.in)}"]`)?.click()}});
+$('gate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='agentBtn')runAgent();else if(b.id==='copyJson')copy(exportJson(),b);else if(b.id==='copyRep')copy(report(),b);
+ else if(b.id==='undo'&&S.hist.length){const s=JSON.parse(S.hist.pop());S.ov=s.ov;S.dec=s.dec;render()}});
+$('q').addEventListener('input',e=>{S.q=e.target.value;renderTable(S.last)});
+load('square');
+try{if(window.claude&&typeof claude.use==='function')claude.use('sample').then(s=>{if(s){sampleFn=s;render()}}).catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

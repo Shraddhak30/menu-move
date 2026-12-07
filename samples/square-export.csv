@@ -1,0 +1,29 @@
+Item Name,Variation Name,Category,Price,Duration
+Women's Haircut,Regular,Hair,$65.00,60 min
+Womens Hair Cut,,Hair,$65.00,1h
+Women's Haircut,Long Hair,Hair,$55.00,60 min
+Men's Haircut,Regular,Hair,$40.00,30 min
+Kids Cut (12 & under),Regular,Hair,$28.00,30 min
+Blowout,Regular,Hair,$45.00,45 min
+Bridal Updo,Regular,Hair,From $150,90 min
+Balayage,Regular,Color,$18.00,3h
+Full Highlights,Regular,Color,$165.00,2h 30m
+Partial Highlights,Regular,Color,$120.00,2h
+Root Touch-Up,Regular,Color,$85.00,90 min
+Gloss / Toner,Regular,Color,$55.00,45 min
+Keratin Treatment,Regular,Treatments,$250.00,
+Brazilian Blowout,Regular,Treatments,$300.00,900 min
+Olaplex Add-On,Regular,Add-ons,$35.00,15 min
+Deep Conditioning,Regular,Add-ons,$0.00,15 min
+Gel Manicure,Regular,Nails,4500,45 min
+Gel manicure,Regular,Nails,$45.00,45 min
+Classic Manicure,Regular,Nails,$30.00,30 min
+Spa Pedicure,Regular,Nails,$55.00,60 min
+Acrylic Full Set,Regular,Nails,$65.00,75 min
+Brow Wax,Regular,Waxing,$18.00,15 min
+Brazilian Wax,Regular,Waxing,$65.00,30 min
+Lash Lift & Tint,Regular,Brows & Lashes,$85.00,60 min
+Brow Lamination,Regular,Brows & Lashes,$75.00,45 min
+Brow Laminaton,Regular,Brows & Lashes,$75.00,45 min
+Signature Facial,Regular,Skin,$110.00,60 min
+Dermaplaning,Regular,Skin,$95.00,45 min
